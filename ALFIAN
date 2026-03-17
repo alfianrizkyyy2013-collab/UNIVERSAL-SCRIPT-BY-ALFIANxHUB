@@ -1,0 +1,421 @@
+-- GOD MODE GUI PREMIUM WITH DRAG & CLOSE BUTTON
+-- X LOST-CRASH EDITION
+
+-- VARIABLES TOGGLE
+local Library = nil
+local Window = nil
+local guiEnabled = false
+local floatingText = nil
+local dragToggle = nil
+
+-- FUNGSI UNTUK BUKA GUI
+local function OpenGUI()
+    if Library then
+        Library:DestroyUI()
+        Library = nil
+    end
+    
+    Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
+    Window = Library.CreateLib("X LOST-CRASH GOD MODE", "DarkTheme")
+
+    -- SERVICES
+    local player = game.Players.LocalPlayer
+    local character = player.Character or player.CharacterAdded:Wait()
+    local humanoid = character:WaitForChild("Humanoid")
+    local RunService = game:GetService("RunService")
+    local UserInputService = game:GetService("UserInputService")
+
+    -- VARIABLES
+    local GodModeEnabled = false
+    local AntiKnockbackEnabled = false
+    local AntiFallEnabled = false
+    local AutoHealEnabled = false
+    local AntiRemoveEnabled = false
+    local SpeedEnabled = false
+    local JumpEnabled = false
+    local WalkSpeedValue = 16
+    local JumpPowerValue = 50
+
+    -- MAIN TAB
+    local MainTab = Window:NewTab("Main")
+    local MainSection = MainTab:NewSection("God Mode Controls")
+
+    -- GOD MODE TOGGLE
+    MainSection:NewToggle("God Mode", "Aktifkan god mode kebal serangan", function(state)
+        GodModeEnabled = state
+    end)
+
+    -- ANTI KNOCKBACK
+    MainSection:NewToggle("Anti Knockback", "Bebas dari knockback dan stun", function(state)
+        AntiKnockbackEnabled = state
+    end)
+
+    -- ANTI FALL DAMAGE
+    MainSection:NewToggle("Anti Fall Damage", "Bebas dari damage jatuh", function(state)
+        AntiFallEnabled = state
+    end)
+
+    -- AUTO HEAL
+    MainSection:NewToggle("Auto Heal", "Heal otomatis instant", function(state)
+        AutoHealEnabled = state
+    end)
+
+    -- ANTI REMOVE PARTS
+    MainSection:NewToggle("Anti Remove Parts", "Cegah penghapusan body part", function(state)
+        AntiRemoveEnabled = state
+    end)
+
+    -- COMBAT TAB
+    local CombatTab = Window:NewTab("Combat")
+    local CombatSection = CombatTab:NewSection("Combat Features")
+
+    -- ONE HIT KILL
+    CombatSection:NewButton("One Hit Kill", "Musuh mati 1 pukulan", function()
+        local tool = player.Character and player.Character:FindFirstChildOfClass("Tool")
+        if tool then
+            local handle = tool:FindFirstChild("Handle")
+            if handle then
+                handle.Touched:Connect(function(hit)
+                    local hitHumanoid = hit.Parent:FindFirstChild("Humanoid")
+                    if hitHumanoid and hitHumanoid ~= humanoid then
+                        hitHumanoid.Health = 0
+                    end
+                end)
+            end
+        end
+    end)
+
+    -- INFINITE STAMINA
+    CombatSection:NewToggle("Infinite Stamina", "Stamina tidak berkurang", function(state)
+        if state then
+            local stamina = player.PlayerScripts:FindFirstChild("StaminaScript")
+            if stamina then
+                stamina.Disabled = true
+            end
+        else
+            local stamina = player.PlayerScripts:FindFirstChild("StaminaScript")
+            if stamina then
+                stamina.Disabled = false
+            end
+        end
+    end)
+
+    -- MOVEMENT TAB
+    local MovementTab = Window:NewTab("Movement")
+    local MovementSection = MovementTab:NewSection("Movement Settings")
+
+    -- SPEED BOOST
+    MovementSection:NewToggle("Speed Boost", "Jalan lebih cepat", function(state)
+        SpeedEnabled = state
+        if state then
+            humanoid.WalkSpeed = WalkSpeedValue
+        else
+            humanoid.WalkSpeed = 16
+        end
+    end)
+
+    -- SPEED SLIDER
+    MovementSection:NewSlider("WalkSpeed", "Atur kecepatan jalan", 500, 16, function(s)
+        WalkSpeedValue = s
+        if SpeedEnabled then
+            humanoid.WalkSpeed = s
+        end
+    end)
+
+    -- JUMP BOOST
+    MovementSection:NewToggle("Jump Boost", "Lompat lebih tinggi", function(state)
+        JumpEnabled = state
+        if state then
+            humanoid.JumpPower = JumpPowerValue
+        else
+            humanoid.JumpPower = 50
+        end
+    end)
+
+    -- JUMP SLIDER
+    MovementSection:NewSlider("JumpPower", "Atur kekuatan lompat", 500, 50, function(s)
+        JumpPowerValue = s
+        if JumpEnabled then
+            humanoid.JumpPower = s
+        end
+    end)
+
+    -- VISUAL TAB
+    local VisualTab = Window:NewTab("Visual")
+    local VisualSection = VisualTab:NewSection("Visual Effects")
+
+    -- ESP PLAYERS
+    VisualSection:NewToggle("ESP Players", "Lihat player melalui dinding", function(state)
+        if state then
+            for _, plr in pairs(game.Players:GetPlayers()) do
+                if plr ~= player and plr.Character then
+                    local highlight = Instance.new("Highlight")
+                    highlight.Parent = plr.Character
+                    highlight.FillColor = Color3.new(1, 0, 0)
+                    highlight.OutlineColor = Color3.new(1, 1, 1)
+                end
+            end
+        else
+            for _, plr in pairs(game.Players:GetPlayers()) do
+                if plr.Character then
+                    local highlight = plr.Character:FindFirstChildOfClass("Highlight")
+                    if highlight then
+                        highlight:Destroy()
+                    end
+                end
+            end
+        end
+    end)
+
+    -- FULLBRIGHT
+    VisualSection:NewButton("Fullbright", "Terang seperti siang", function()
+        local lighting = game:GetService("Lighting")
+        lighting.Ambient = Color3.new(1, 1, 1)
+        lighting.Brightness = 2
+        lighting.GlobalShadows = false
+        lighting.FogEnd = 100000
+    end)
+
+    -- TELEPORT TAB
+    local TeleportTab = Window:NewTab("Teleport")
+    local TeleportSection = TeleportTab:NewSection("Teleport Options")
+
+    -- TELEPORT TO PLAYER
+    local playerNames = {}
+    for _, plr in pairs(game.Players:GetPlayers()) do
+        if plr ~= player then
+            table.insert(playerNames, plr.Name)
+        end
+    end
+
+    TeleportSection:NewDropdown("Teleport to Player", "Pilih player", playerNames, function(name)
+        local target = game.Players:FindFirstChild(name)
+        if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+            player.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame * CFrame.new(0, 5, 0)
+        end
+    end)
+
+    -- TELEPORT TO SPAWN
+    TeleportSection:NewButton("Teleport to Spawn", "Kembali ke spawn", function()
+        local spawnLocation = workspace:FindFirstChild("SpawnLocation")
+        if spawnLocation then
+            player.Character.HumanoidRootPart.CFrame = spawnLocation.CFrame * CFrame.new(0, 5, 0)
+        end
+    end)
+
+    -- SETTINGS TAB
+    local SettingsTab = Window:NewTab("Settings")
+    local SettingsSection = SettingsTab:NewSection("GUI Settings")
+
+    -- TOGGLE GUI BUTTON
+    SettingsSection:NewButton("Tutup GUI", "Tekan untuk menutup GUI", function()
+        CloseGUI()
+    end)
+
+    SettingsSection:NewLabel("Tekan X pada tulisan ALFIANxHUB untuk buka")
+    SettingsSection:NewLabel("Drag Title untuk geser GUI")
+
+    -- CREDITS
+    local CreditsTab = Window:NewTab("Credits")
+    local CreditsSection = CreditsTab:NewSection("X LOST-CRASH")
+
+    CreditsSection:NewLabel("Developer: X LOST-CRASH")
+    CreditsSection:NewLabel("Version: 6.0 Premium")
+    CreditsSection:NewLabel("Status: Full Unlocked")
+    CreditsSection:NewButton("Destroy GUI", "Hapus GUI permanent", function()
+        CloseGUI()
+    end)
+
+    -- MAIN LOOP FOR GOD MODE FEATURES
+    local heartbeatConn = RunService.Heartbeat:Connect(function()
+        -- Update character reference if respawn
+        if not player.Character then
+            character = player.CharacterAdded:Wait()
+            humanoid = character:WaitForChild("Humanoid")
+        end
+        
+        -- God Mode
+        if GodModeEnabled and humanoid then
+            humanoid.MaxHealth = math.huge
+            humanoid.Health = math.huge
+        end
+        
+        -- Auto Heal
+        if AutoHealEnabled and humanoid and humanoid.Health < humanoid.MaxHealth then
+            humanoid.Health = humanoid.MaxHealth
+        end
+    end)
+
+    -- Anti Knockback
+    local steppedConn = RunService.Stepped:Connect(function()
+        if AntiKnockbackEnabled and character then
+            for _, v in pairs(character:GetChildren()) do
+                if v:IsA("BodyMover") then
+                    v:Destroy()
+                end
+            end
+        end
+    end)
+
+    -- Anti Fall Damage
+    local childAddedConn = nil
+    if character then
+        childAddedConn = character:WaitForChild("HumanoidRootPart").ChildAdded:Connect(function(child)
+            if AntiFallEnabled and (child:IsA("BodyVelocity") or child:IsA("BodyPosition")) then
+                child:Destroy()
+            end
+        end)
+    end
+
+    -- Anti Remove Parts
+    local childRemovedConn = nil
+    if character then
+        childRemovedConn = character.ChildRemoved:Connect(function(child)
+            if AntiRemoveEnabled and (child:IsA("Part") or child:IsA("MeshPart")) then
+                wait(0.1)
+                if character and not character:FindFirstChild(child.Name) then
+                    local newPart = Instance.new("Part")
+                    newPart.Name = child.Name
+                    newPart.Parent = character
+                    newPart.CFrame = character.HumanoidRootPart.CFrame
+                    newPart.Anchored = true
+                    wait(0.1)
+                    newPart.Anchored = false
+                end
+            end
+        end)
+    end
+
+    -- DRAG FUNCTIONALITY UNTUK GUI UTAMA
+    local function MakeDraggable(guiObject)
+        local dragging = false
+        local dragInput
+        local dragStart
+        local startPos
+        
+        local function update(input)
+            local delta = input.Position - dragStart
+            local newPosition = UDim2.new(
+                startPos.X.Scale, 
+                startPos.X.Offset + delta.X,
+                startPos.Y.Scale, 
+                startPos.Y.Offset + delta.Y
+            )
+            guiObject.Position = newPosition
+        end
+        
+        guiObject.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                dragging = true
+                dragStart = input.Position
+                startPos = guiObject.Position
+                
+                input.Changed:Connect(function()
+                    if input.UserInputState == Enum.UserInputState.End then
+                        dragging = false
+                    end
+                end)
+            end
+        end)
+        
+        guiObject.InputChanged:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+                dragInput = input
+            end
+        end)
+        
+        UserInputService.InputChanged:Connect(function(input)
+            if input == dragInput and dragging then
+                update(input)
+            end
+        end)
+    end
+
+    -- Make GUI draggable
+    local guiMain = Library:GetMain()
+    if guiMain then
+        MakeDraggable(guiMain)
+    end
+
+    guiEnabled = true
+    print("X LOST-CRASH GOD MODE GUI OPENED")
+end
+
+-- FUNGSI UNTUK TUTUP GUI DAN TAMPILKAN TEKS ALFIANxHUB
+local function CloseGUI()
+    if Library then
+        Library:DestroyUI()
+        Library = nil
+        Window = nil
+    end
+    
+    -- Buat floating text ALFIANxHUB yang bisa di drag dan di klik
+    if not floatingText then
+        local screenGui = Instance.new("ScreenGui")
+        screenGui.Name = "AlfianxHUB"
+        screenGui.Parent = game.CoreGui
+        screenGui.ResetOnSpawn = false
+        
+        local frame = Instance.new("Frame")
+        frame.Name = "DragFrame"
+        frame.Parent = screenGui
+        frame.Size = UDim2.new(0, 150, 0, 50)
+        frame.Position = UDim2.new(0.5, -75, 0.5, -25)
+        frame.BackgroundColor3 = Color3.new(0, 0, 0)
+        frame.BackgroundTransparency = 0.3
+        frame.BorderSizePixel = 2
+        frame.BorderColor3 = Color3.new(1, 0, 0)
+        frame.Active = true
+        frame.Draggable = true -- BISA DI DRAG LANGSUNG
+        
+        local textLabel = Instance.new("TextLabel")
+        textLabel.Name = "AlfianLabel"
+        textLabel.Parent = frame
+        textLabel.Text = "ALFIANxHUB"
+        textLabel.TextColor3 = Color3.new(1, 0, 0)
+        textLabel.TextScaled = true
+        textLabel.Font = Enum.Font.GothamBold
+        textLabel.BackgroundTransparency = 1
+        textLabel.Size = UDim2.new(1, 0, 1, 0)
+        
+        -- Animasi floating
+        local TweenService = game:GetService("TweenService")
+        local floatAnim = TweenService:Create(
+            frame,
+            TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+            {Position = UDim2.new(frame.Position.X.Scale, frame.Position.X.Offset, 0.55, -25)}
+        )
+        floatAnim:Play()
+        
+        -- Fungsi untuk buka GUI saat diklik
+        frame.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                -- Hapus floating text
+                screenGui:Destroy()
+                floatingText = nil
+                -- Buka GUI
+                OpenGUI()
+            end
+        end)
+        
+        floatingText = screenGui
+    end
+    
+    guiEnabled = false
+    print("X LOST-CRASH GOD MODE GUI CLOSED - ALFIANxHUB")
+end
+
+-- KEYBIND X UNTUK TUTUP GUI
+game:GetService("UserInputService").InputBegan:Connect(function(input, gameProcessed)
+    if not gameProcessed and input.KeyCode == Enum.KeyCode.X then
+        if guiEnabled then
+            CloseGUI()
+        end
+    end
+end)
+
+-- OTOMATIS BUKA GUI SAAT PERTAMA KALI DIJALANKAN
+wait(0.5)
+OpenGUI()
+
+print("X LOST-CRASH READY - Tekan X untuk tutup GUI (jadi ALFIANxHUB) - Klik ALFIANxHUB untuk buka lagi - Bisa di drag")
